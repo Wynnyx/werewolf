@@ -676,7 +676,7 @@ function makeBgStore(key, fallback) {
     use: function () { return React.useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn); }, this.get); }
   };
 }
-const SHADOW_ART_DEFAULT = 'images/shadow-card.jpg';
+const SHADOW_ART_DEFAULT = () => (getLang() === 'th' ? 'images/shadow-card-th.jpg' : 'images/shadow-card.jpg');
 const shadowArtStore = makeBgStore('nightfall.shadowart.v1', SHADOW_ART_DEFAULT);
 const MEDUSA_ART_DEFAULT = 'images/medusa-card.jpg';
 const medusaArtStore = makeBgStore('nightfall.medusaart.v1', MEDUSA_ART_DEFAULT);
@@ -765,7 +765,7 @@ function useCardImage(role) {
   const mayor = mayorArtStore.use();
   const medusa = medusaArtStore.use();
   const shadow = shadowArtStore.use();
-  useLang(); // the Seer, Villager, Hunter, Spellcaster, Witch, Mayor, Werewolf and Cupid cards have an English and a Thai version
+  useLang(); // the Seer, Villager, Hunter, Spellcaster, Witch, Mayor, Werewolf, Cupid, Bodyguard and Shadow Figure cards have an English and a Thai version
   return role === 'mayor' ? mayor : role === 'medusa' ? medusa : role === 'shadow' ? shadow : (ROLES_DATA[role].imageUrl || '');
 }
 function DefaultBackDesign() {
@@ -856,7 +856,7 @@ const ROLES_DATA = {
     ability: 'Wakes each night to inspect one player’s alignment.'
   },
   bodyguard: {
-    id: 'bodyguard', balance: 3, Art: BodyguardArt, imageUrl: 'images/bodyguard-card.jpg', blurb: 'Shield a player nightly, never the same twice.', name: 'Bodyguard', team: 'village', max: 2, color: '#34D399', Icon: ShieldIcon,
+    id: 'bodyguard', balance: 3, Art: BodyguardArt, get imageUrl() { return getLang() === 'th' ? 'images/bodyguard-card-th.jpg' : 'images/bodyguard-card.jpg'; }, blurb: 'Shield a player nightly, never the same twice.', name: 'Bodyguard', team: 'village', max: 2, color: '#34D399', Icon: ShieldIcon,
     nightOrder: 5, nightPrompt: 'Bodyguard wakes and protects one player. Not the same player as last night.',
     short: 'Protects one player each night, never the same one twice running.',
     ability: 'Wakes each night to protect one player from elimination. Cannot protect the same player two nights in a row.'
@@ -9795,7 +9795,7 @@ function activeImageSources() {
     const src = ROLES_DATA[id].imageUrl;
     if (src) list.push(src);
   });
-  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg', 'images/spellcaster-card.jpg', 'images/spellcaster-card-th.jpg', 'images/witch-card.jpg', 'images/witch-card-th.jpg', 'images/mayor-card.jpg', 'images/mayor-card-th.jpg', 'images/werewolf-card.jpg', 'images/werewolf-card-th.jpg', 'images/cupid-card.jpg', 'images/cupid-card-th.jpg');
+  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg', 'images/spellcaster-card.jpg', 'images/spellcaster-card-th.jpg', 'images/witch-card.jpg', 'images/witch-card-th.jpg', 'images/mayor-card.jpg', 'images/mayor-card-th.jpg', 'images/werewolf-card.jpg', 'images/werewolf-card-th.jpg', 'images/cupid-card.jpg', 'images/cupid-card-th.jpg', 'images/bodyguard-card.jpg', 'images/bodyguard-card-th.jpg', 'images/shadow-card.jpg', 'images/shadow-card-th.jpg');
   return Array.from(new Set(list));
 }
 function preloadAll(onProgress) {

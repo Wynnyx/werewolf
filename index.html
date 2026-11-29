@@ -765,7 +765,7 @@ function useCardImage(role) {
   const mayor = mayorArtStore.use();
   const medusa = medusaArtStore.use();
   const shadow = shadowArtStore.use();
-  useLang(); // the Seer, Villager and Hunter cards have an English and a Thai version
+  useLang(); // the Seer, Villager, Hunter and Spellcaster cards have an English and a Thai version
   return role === 'mayor' ? mayor : role === 'medusa' ? medusa : role === 'shadow' ? shadow : (ROLES_DATA[role].imageUrl || '');
 }
 function DefaultBackDesign() {
@@ -868,7 +868,7 @@ const ROLES_DATA = {
     ability: 'Has two single-use potions: one saves the night’s victim, the other eliminates a player.'
   },
   spellcaster: {
-    id: 'spellcaster', balance: 1, Art: SpellcasterArt, imageUrl: 'images/spellcaster-card.jpg', blurb: 'Silence one player for the coming day discussion.', name: 'Spellcaster', team: 'village', max: 2, color: '#818CF8', Icon: WandIcon,
+    id: 'spellcaster', balance: 1, Art: SpellcasterArt, get imageUrl() { return getLang() === 'th' ? 'images/spellcaster-card-th.jpg' : 'images/spellcaster-card.jpg'; }, blurb: 'Silence one player for the coming day discussion.', name: 'Spellcaster', team: 'village', max: 2, color: '#818CF8', Icon: WandIcon,
     nightOrder: 8, nightPrompt: 'Spellcaster wakes and silences one player for tomorrow’s discussion.',
     short: 'Silences one player for the next day’s discussion.',
     ability: 'Wakes each night to silence one player for the upcoming day discussion.'
@@ -9795,7 +9795,7 @@ function activeImageSources() {
     const src = ROLES_DATA[id].imageUrl;
     if (src) list.push(src);
   });
-  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg');
+  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg', 'images/spellcaster-card.jpg', 'images/spellcaster-card-th.jpg');
   return Array.from(new Set(list));
 }
 function preloadAll(onProgress) {

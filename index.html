@@ -765,7 +765,7 @@ function useCardImage(role) {
   const mayor = mayorArtStore.use();
   const medusa = medusaArtStore.use();
   const shadow = shadowArtStore.use();
-  useLang(); // the Seer, Villager, Hunter, Spellcaster, Witch, Mayor and Werewolf cards have an English and a Thai version
+  useLang(); // the Seer, Villager, Hunter, Spellcaster, Witch, Mayor, Werewolf and Cupid cards have an English and a Thai version
   return role === 'mayor' ? mayor : role === 'medusa' ? medusa : role === 'shadow' ? shadow : (ROLES_DATA[role].imageUrl || '');
 }
 function DefaultBackDesign() {
@@ -898,7 +898,7 @@ const ROLES_DATA = {
     ability: 'Each night, you may redirect one night action to a new target.'
   },
   cupid: {
-    id: 'cupid', balance: -3, Art: CupidArt, imageUrl: 'images/cupid-card.jpg', blurb: 'Bind two players together on the first night.', name: 'Cupid', team: 'village', max: 1, color: '#F472B6', Icon: CupidIcon,
+    id: 'cupid', balance: -3, Art: CupidArt, get imageUrl() { return getLang() === 'th' ? 'images/cupid-card-th.jpg' : 'images/cupid-card.jpg'; }, blurb: 'Bind two players together on the first night.', name: 'Cupid', team: 'village', max: 1, color: '#F472B6', Icon: CupidIcon,
     nightOrder: 3, nightPrompt: 'First night only: Cupid wakes after the Seer and binds two players as Lovers. The Lovers are never woken; they learn their bond only when one of them dies.',
     short: 'Binds two players as Lovers on the first night.',
     ability: 'On the first night, bind two players together. If either one dies, their partner immediately perishes of heartbreak.'
@@ -9795,7 +9795,7 @@ function activeImageSources() {
     const src = ROLES_DATA[id].imageUrl;
     if (src) list.push(src);
   });
-  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg', 'images/spellcaster-card.jpg', 'images/spellcaster-card-th.jpg', 'images/witch-card.jpg', 'images/witch-card-th.jpg', 'images/mayor-card.jpg', 'images/mayor-card-th.jpg', 'images/werewolf-card.jpg', 'images/werewolf-card-th.jpg');
+  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg', 'images/spellcaster-card.jpg', 'images/spellcaster-card-th.jpg', 'images/witch-card.jpg', 'images/witch-card-th.jpg', 'images/mayor-card.jpg', 'images/mayor-card-th.jpg', 'images/werewolf-card.jpg', 'images/werewolf-card-th.jpg', 'images/cupid-card.jpg', 'images/cupid-card-th.jpg');
   return Array.from(new Set(list));
 }
 function preloadAll(onProgress) {

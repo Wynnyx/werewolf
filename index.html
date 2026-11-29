@@ -665,7 +665,7 @@ function makeBgStore(key, fallback) {
   const listeners = new Set();
   return {
     fallback,
-    get: () => custom || fallback,
+    get: () => custom || (typeof fallback === 'function' ? fallback() : fallback),
     isCustom: () => !!custom,
     set: (dataUrl) => {
       custom = dataUrl || '';
@@ -680,7 +680,7 @@ const SHADOW_ART_DEFAULT = 'images/shadow-card.jpg';
 const shadowArtStore = makeBgStore('nightfall.shadowart.v1', SHADOW_ART_DEFAULT);
 const MEDUSA_ART_DEFAULT = 'images/medusa-card.jpg';
 const medusaArtStore = makeBgStore('nightfall.medusaart.v1', MEDUSA_ART_DEFAULT);
-const MAYOR_ART_DEFAULT = 'images/mayor-card.jpg';
+const MAYOR_ART_DEFAULT = () => (getLang() === 'th' ? 'images/mayor-card-th.jpg' : 'images/mayor-card.jpg');
 const mayorArtStore = makeBgStore('nightfall.mayorart.v1', MAYOR_ART_DEFAULT);
 // Role card art is fixed: drop any custom card photo saved on this device.
 [shadowArtStore, medusaArtStore, mayorArtStore].forEach((st) => st.set(''));
@@ -765,7 +765,7 @@ function useCardImage(role) {
   const mayor = mayorArtStore.use();
   const medusa = medusaArtStore.use();
   const shadow = shadowArtStore.use();
-  useLang(); // the Seer, Villager, Hunter and Spellcaster cards have an English and a Thai version
+  useLang(); // the Seer, Villager, Hunter, Spellcaster, Witch and Mayor cards have an English and a Thai version
   return role === 'mayor' ? mayor : role === 'medusa' ? medusa : role === 'shadow' ? shadow : (ROLES_DATA[role].imageUrl || '');
 }
 function DefaultBackDesign() {
@@ -862,7 +862,7 @@ const ROLES_DATA = {
     ability: 'Wakes each night to protect one player from elimination. Cannot protect the same player two nights in a row.'
   },
   witch: {
-    id: 'witch', balance: 4, Art: WitchArt, imageUrl: 'images/witch-card.jpg', blurb: 'One potion to save, one to eliminate. Single use.', name: 'Witch', team: 'village', max: 2, color: '#D946EF', Icon: PotionIcon,
+    id: 'witch', balance: 4, Art: WitchArt, get imageUrl() { return getLang() === 'th' ? 'images/witch-card-th.jpg' : 'images/witch-card.jpg'; }, blurb: 'One potion to save, one to eliminate. Single use.', name: 'Witch', team: 'village', max: 2, color: '#D946EF', Icon: PotionIcon,
     nightOrder: 6, nightPrompt: 'Show the Witch tonight’s victim. She may save them and/or eliminate another player. Each potion is single use.',
     short: 'Two single-use potions: one to save, one to eliminate.',
     ability: 'Has two single-use potions: one saves the night’s victim, the other eliminates a player.'
@@ -9795,7 +9795,7 @@ function activeImageSources() {
     const src = ROLES_DATA[id].imageUrl;
     if (src) list.push(src);
   });
-  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg', 'images/spellcaster-card.jpg', 'images/spellcaster-card-th.jpg');
+  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg', 'images/spellcaster-card.jpg', 'images/spellcaster-card-th.jpg', 'images/witch-card.jpg', 'images/witch-card-th.jpg', 'images/mayor-card.jpg', 'images/mayor-card-th.jpg');
   return Array.from(new Set(list));
 }
 function preloadAll(onProgress) {

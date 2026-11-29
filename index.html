@@ -765,7 +765,7 @@ function useCardImage(role) {
   const mayor = mayorArtStore.use();
   const medusa = medusaArtStore.use();
   const shadow = shadowArtStore.use();
-  useLang(); // the Seer and Villager cards have an English and a Thai version
+  useLang(); // the Seer, Villager and Hunter cards have an English and a Thai version
   return role === 'mayor' ? mayor : role === 'medusa' ? medusa : role === 'shadow' ? shadow : (ROLES_DATA[role].imageUrl || '');
 }
 function DefaultBackDesign() {
@@ -874,7 +874,7 @@ const ROLES_DATA = {
     ability: 'Wakes each night to silence one player for the upcoming day discussion.'
   },
   hunter: {
-    id: 'hunter', balance: 3, Art: HunterArt, imageUrl: 'images/hunter-card.jpg', blurb: 'If eliminated, take one player down with you.', name: 'Hunter', team: 'village', max: 1, color: '#F59E0B', Icon: CrosshairIcon,
+    id: 'hunter', balance: 3, Art: HunterArt, get imageUrl() { return getLang() === 'th' ? 'images/hunter-card-th.jpg' : 'images/hunter-card.jpg'; }, blurb: 'If eliminated, take one player down with you.', name: 'Hunter', team: 'village', max: 1, color: '#F59E0B', Icon: CrosshairIcon,
     nightOrder: null, nightPrompt: null,
     short: 'If eliminated, takes one player down immediately.',
     ability: 'If eliminated at any time, immediately chooses one player to take down with them.'
@@ -9795,7 +9795,7 @@ function activeImageSources() {
     const src = ROLES_DATA[id].imageUrl;
     if (src) list.push(src);
   });
-  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg');
+  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg', 'images/villager-card.jpg', 'images/villager-card-th.jpg', 'images/hunter-card.jpg', 'images/hunter-card-th.jpg');
   return Array.from(new Set(list));
 }
 function preloadAll(onProgress) {

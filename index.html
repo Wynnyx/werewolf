@@ -765,6 +765,7 @@ function useCardImage(role) {
   const mayor = mayorArtStore.use();
   const medusa = medusaArtStore.use();
   const shadow = shadowArtStore.use();
+  useLang(); // the Seer card has an English and a Thai version
   return role === 'mayor' ? mayor : role === 'medusa' ? medusa : role === 'shadow' ? shadow : (ROLES_DATA[role].imageUrl || '');
 }
 function DefaultBackDesign() {
@@ -849,7 +850,7 @@ const ROLES_DATA = {
     ability: 'Wakes each night (together with the other Werewolf, if there is one) to choose a victim. Wins when Werewolves outnumber the Village, or when it comes down to one Werewolf against one Villager.'
   },
   seer: {
-    id: 'seer', balance: 7, Art: SeerArt, imageUrl: 'images/seer-card.jpg', blurb: 'Inspect one player\u2019s alignment each night.', name: 'Seer', team: 'village', max: 2, color: '#A78BFA', Icon: EyeIcon,
+    id: 'seer', balance: 7, Art: SeerArt, get imageUrl() { return getLang() === 'th' ? 'images/seer-card-th.jpg' : 'images/seer-card.jpg'; }, blurb: 'Inspect one player\u2019s alignment each night.', name: 'Seer', team: 'village', max: 2, color: '#A78BFA', Icon: EyeIcon,
     nightOrder: 2, nightPrompt: 'Seer wakes and points at one player. Show a thumb up (Village) or down (Werewolf).',
     short: 'Inspects one player’s alignment each night.',
     ability: 'Wakes each night to inspect one player’s alignment.'
@@ -9794,6 +9795,7 @@ function activeImageSources() {
     const src = ROLES_DATA[id].imageUrl;
     if (src) list.push(src);
   });
+  list.push('images/seer-card.jpg', 'images/seer-card-th.jpg');
   return Array.from(new Set(list));
 }
 function preloadAll(onProgress) {

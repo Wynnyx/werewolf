@@ -6997,7 +6997,7 @@ function DayTalk({ me, players, room, write, canSpeak, instant, onDone, onVote }
   }, [n, msgs.length, skipped, th]);
   useEffect(() => {
     if (scr || idle || skipped || !th || n < msgs.length || (plan && theirs < plan.length)) return undefined;
-    const t = setTimeout(() => setIdle(true), plan ? 900 : 7000); // the bubbles have gone quiet
+    const t = setTimeout(() => setIdle(true), plan ? 900 : 12000); // the bubbles have gone quiet (bots speak up within about 11s)
     return () => clearTimeout(t);
   }, [n, msgs.length, skipped, idle, theirs, th]);
   const finished = scr ? n >= msgs.length : idle || skipped;
@@ -8060,8 +8060,8 @@ function aiTick(ctx, M) {
   const alive = players.filter((p) => p.a === 1);
   if (M.dayK !== k) { M.dayK = k; M.defend = []; M.said = {}; M.defended = {}; M.dayStart = now; M.sent = {}; M.fake = 0; M.nextChat = 0; M.plan = {}; M.inbox = []; M.callout = {}; M.hTarget = ''; M.counter = []; M.myClaim = M.myClaim || {};
     const cand = bots.filter((b) => b.a === 1 && b.s !== 1 && b.x !== 1 && b.sn !== 1); // each bot speaks on its own once (about 2 in 3 of them), spread over the first ~25s
-    cand.forEach((b) => { const sure = b.r === 'seer' && alive.some((p) => p.id !== b.id && (M.seen[b.id] || {})[p.id] === true); if (sure || Math.random() < 0.65) M.plan[b.id] = now + 3000 + Math.random() * 22000; });
-    if (!Object.keys(M.plan).length && cand.length) M.plan[aiPick(cand).id] = now + 6000 + Math.random() * 12000; Object.keys(M.sus).forEach((id) => { M.sus[id] *= 0.7; }); }
+    cand.forEach((b) => { const sure = b.r === 'seer' && alive.some((p) => p.id !== b.id && (M.seen[b.id] || {})[p.id] === true); if (sure || Math.random() < 0.7) M.plan[b.id] = now + 2000 + Math.random() * 9000; });
+    while (Object.keys(M.plan).length < Math.min(2, cand.length)) M.plan[aiPick(cand.filter((c) => !(c.id in M.plan))).id] = now + 3000 + Math.random() * 8000; Object.keys(M.sus).forEach((id) => { M.sus[id] *= 0.7; }); }
   bots.filter((b) => b.r === 'hunter' && b.a !== 1 && b.hs !== 1).forEach((b) => { // a fallen Hunter takes their last shot
     const t = aiTop(M, alive.filter((p) => p.id !== b.id));
     if (!t || !go('h' + k + b.id, 2000, 5000)) return;

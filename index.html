@@ -7657,7 +7657,7 @@ function MpRoom({ session, onExit, onPhase, onRetry, onMap, onNext }) {
 const loadAdv = () => { try { const v = JSON.parse(localStorage.getItem('adventureProgress') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
 const saveAdv = (o) => { try { localStorage.setItem('adventureProgress', JSON.stringify(o)); } catch (e) { /* storage unavailable */ } };
 const ADV_L1_DECK = { werewolf: 1, bodyguard: 1, villager: 2 }; // Pooh (Bodyguard), Charlie (Werewolf), Stacy and Jenna (Villagers)
-const AI_NAMES = ['Darren', 'Jenna', 'Charlie', 'James', 'Ava', 'Stacy', 'Mira', 'Bram', 'Ivy', 'Corvin', 'Sable', 'Thorn', 'Wren', 'Dax', 'Lysa', 'Odin', 'Pia', 'Rook', 'Nyx', 'Hale', 'Juno', 'Kade', 'Vera', 'Finn'];
+const AI_NAMES = ['Darren', 'Jenna', 'Charlie', 'James', 'Ava', 'Stacy', 'Mira', 'Bram', 'Ivy', 'Corvin', 'Sable', 'Thorn', 'Wren', 'Dax', 'Lysa', 'Odin', 'Pia', 'Rook', 'Nyx', 'Hale', 'Juno', 'Kade', 'Vera', 'Finn', 'Mia', 'Adam', 'Jake', 'Janet', 'Lyra', 'Chris', 'Robert', 'Brian', 'Jacob', 'Jonathan', 'Steve', 'Lucas', 'Dustin', 'Michael', 'Bruno', 'Olivia', 'Gracie', 'Tyler', 'Nancy', 'Stephen', 'Clark', 'Drake', 'Taylor', 'Justin', 'Eddie', 'Shawn', 'Lewis', 'Harry', 'Ariana', 'Elizabeth', 'Lisa', 'Jean', 'Bob'];
 
 // The six house names come first (in random order), then the rest at random; never a name already in the room.
 function aiPickNames(used, n) {

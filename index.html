@@ -6972,7 +6972,7 @@ function DayTalk({ me, players, room, write, canSpeak, instant, onDone, onVote }
   const gName = guarded && guarded.id === me.id ? 'me' : guarded ? guarded.n : '';
   const stDead = adv && !players.some((x) => x.n === 'Stacy' && x.a === 1); const cjUp = adv && players.some((x) => x.n === 'Charlie' && x.a === 1) && players.some((x) => x.n === 'Jenna' && x.a === 1);
   const all4 = adv && players.every((x) => x.a === 1);
-  const thought = !guarded ? '' : room.an && room.an.sv === 1 && !lost ? (adv && room.k === 3 && all4 && gName === 'Stacy' ? `They struck overnight, and my shield held\u2014the Werewolf came straight after Stacy again! Three nights and nobody died... we have to make a real choice today.` : `They struck overnight, and my shield held\u2014the Werewolf came straight after ${gName} last night!${adv && room.k === 3 && !players.some((x) => x.n === 'Jenna' && x.a === 1) ? " With Jenna gone, there's only one person left..." : stDead && cjUp ? ' Between Jenna and Charlie, one of them is lying...' : ''}`) : lost ? (gName === 'me' ? `Oh no... I guarded myself, and the beast went after ${lost} instead!` : `Oh no... I guarded ${guarded.n}, and the beast went after ${lost} instead!`) + (adv && room.k === 3 && lost === 'Stacy' && cjUp ? ' Only Jenna and Charlie are left...' : '') : '';
+  const thought = !guarded || !adv ? '' : room.an && room.an.sv === 1 && !lost ? (adv && room.k === 3 && all4 && gName === 'Stacy' ? `They struck overnight, and my shield held\u2014the Werewolf came straight after Stacy again! Three nights and nobody died... we have to make a real choice today.` : `They struck overnight, and my shield held\u2014the Werewolf came straight after ${gName} last night!${adv && room.k === 3 && !players.some((x) => x.n === 'Jenna' && x.a === 1) ? " With Jenna gone, there's only one person left..." : stDead && cjUp ? ' Between Jenna and Charlie, one of them is lying...' : ''}`) : lost ? (gName === 'me' ? `Oh no... I guarded myself, and the beast went after ${lost} instead!` : `Oh no... I guarded ${guarded.n}, and the beast went after ${lost} instead!`) + (adv && room.k === 3 && lost === 'Stacy' && cjUp ? ' Only Jenna and Charlie are left...' : '') : '';
   const [th, setTh] = useState(!thought || !!instant);
   useEffect(() => { if (th) return undefined; const t = setTimeout(() => { setTh(true); Sfx.msg(); }, 1100); return () => clearTimeout(t); }, [th]);
   const [n, setN] = useState(instant ? msgs.length : 0);
@@ -7033,7 +7033,7 @@ function DayTalk({ me, players, room, write, canSpeak, instant, onDone, onVote }
         {showDots && row(false, dotsFor, <div className="guide-bub-l guide-dots rounded-[20px] px-3.5 py-2.5" style={L1_BUB} aria-hidden="true"><span /><span /><span /></div>, 'typing')}
         <div ref={endRef} />
       </div>
-      {((canSpeak && me.a === 1 && me.sn !== 1 && !adv) || finished) && (
+      {((canSpeak && me.a === 1 && me.sn !== 1 && !adv) || finished || !adv) && (
         <div className="sticky flex flex-col items-end gap-2 pb-1 pt-1" style={{ bottom: 'max(14px, env(safe-area-inset-bottom))' }}>
           {canSpeak && me.a === 1 && me.sn !== 1 && !adv && (
             <form className="flex w-full items-center gap-2" onSubmit={(e) => { e.preventDefault(); const t = txt.trim(); if (!t) return; setTxt(""); say(t.slice(0, 160)); Sfx.msg(); }}>
@@ -7041,7 +7041,7 @@ function DayTalk({ me, players, room, write, canSpeak, instant, onDone, onVote }
               <button type="submit" disabled={!txt.trim()} className="guide-bub h-[46px] shrink-0 rounded-full px-5 text-[14px] font-bold text-white disabled:opacity-40" style={{ background: 'rgba(51,65,85,0.95)', border: '1px solid rgba(148,163,184,0.6)' }}>Send</button>
             </form>
           )}
-          {finished && <button type="button" data-ui-sound="primary" onClick={onVote} className="guide-bub flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px] font-bold text-white" style={{ background: 'linear-gradient(180deg, #3B82F6, #1D4ED8)', border: '1px solid rgba(191,219,254,0.7)', boxShadow: '0 6px 18px rgba(2,6,23,0.6), 0 0 20px rgba(59,130,246,0.45)' }}>🗳️ Cast Your Vote</button>}
+          {(finished || !adv) && <button type="button" data-ui-sound="primary" onClick={onVote} className="guide-bub flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px] font-bold text-white" style={{ background: 'linear-gradient(180deg, #3B82F6, #1D4ED8)', border: '1px solid rgba(191,219,254,0.7)', boxShadow: '0 6px 18px rgba(2,6,23,0.6), 0 0 20px rgba(59,130,246,0.45)' }}>🗳️ Cast Your Vote</button>}
         </div>
       )}
     </div>

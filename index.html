@@ -2233,6 +2233,7 @@ const TH_PAIRS = [
   ["Message your team", "ส่งข้อความถึงทีมของคุณ"],
   ["Team chat message", "ข้อความแชททีม"],
   ["Send", "ส่ง"],
+  ["Say something to the village...", "พูดอะไรสักอย่างกับชาวบ้าน..."], ["Say something to the village", "พูดอะไรสักอย่างกับชาวบ้าน"],
   ["Keep your screen hidden from others!", "ซ่อนหน้าจอจากคนอื่น!"],
   ["Night has fallen.", "ค่ำคืนมาเยือนแล้ว"],
   ["You have been eliminated. Stay silent.", "คุณถูกกำจัดแล้ว อยู่เงียบ ๆ"],
@@ -5413,7 +5414,7 @@ function mpDealPatch(room, deck) {
   const cards = [];
   ROLE_IDS.forEach((id) => { for (let i = 0; i < (deck[id] || 0); i++) cards.push(id); });
   const mix = shuffle(cards);
-  const patch = { ph: 'reveal', lk: 0, w: '', an: null, k: 0, bm: 0, st: 'in_game', vr: null, dc: null, vd: null, am: null, dl: (room.dl || 0) + 1, bn: nextBgIdx('night', room.bn) }; // dl: a new deal, so bots forget the last match
+  const patch = { ph: 'reveal', lk: 0, w: '', an: null, k: 0, bm: 0, st: 'in_game', vr: null, dc: null, dq: null, vd: null, am: null, dl: (room.dl || 0) + 1, bn: nextBgIdx('night', room.bn) }; // dl: a new deal, so bots forget the last match
   players.forEach((p, i) => {
     const b = `pl/${p.id}/`;
     Object.assign(patch, { [b + 'r']: mix[i], [b + 'a']: 1, [b + 'd']: 0, [b + 't']: '', [b + 'nd']: 0, [b + 'ws']: 0, [b + 'wsu']: 0, [b + 'wpu']: 0, [b + 'lp']: '', [b + 'hs']: 0, [b + 's']: 0, [b + 'v']: '', [b + 'lv']: '', [b + 't2']: '', [b + 'la']: 0, [b + 'bt']: 0, [b + 'jt']: 0, [b + 'cu']: 0, [b + 'cj']: 0, [b + 'sd']: 0, [b + 'sn']: 0, [b + 'fr']: '', [b + 'pdc']: 0, [b + 'pdi']: 0, [b + 'pdl']: '', [b + 'ic']: 0 });
@@ -5428,7 +5429,7 @@ function mpDealPatch(room, deck) {
   return patch;
 }
 function mpLobbyPatch(room) {
-  const patch = { ph: 'lobby', lk: 0, w: '', an: null, k: 0, ns: null, nk: null, vd: null, vr: null, am: null, cm: null, sp: null, bm: null, dc: null, st: 'waiting' };
+  const patch = { ph: 'lobby', lk: 0, w: '', an: null, k: 0, ns: null, nk: null, vd: null, vr: null, am: null, cm: null, sp: null, bm: null, dc: null, dq: null, st: 'waiting' };
   roomPlayers(room).forEach((p) => {
     const b = `pl/${p.id}/`;
     ['r', 't', 'nd', 'ws', 'wsu', 'wpu', 'lp', 'hs', 's', 'x', 'sa', 'rd', 'lf', 'v', 'lv', 't2', 'la', 'bt', 'jt', 'sn', 'fr', 'cu', 'cj', 'sd', 'pdc', 'pdi', 'pdl', 'ic', 'wst'].forEach((f) => { patch[b + f] = null; });
@@ -5437,7 +5438,7 @@ function mpLobbyPatch(room) {
   return patch;
 }
 function mpNightPatch(room) {
-  const patch = { ph: 'night', k: (room.k || 0) + 1, ns: 'i', nk: 1, cm: null, sp: null, vd: null, vr: null, dc: null, bn: nextBgIdx('night', room.bn) };
+  const patch = { ph: 'night', k: (room.k || 0) + 1, ns: 'i', nk: 1, cm: null, sp: null, vd: null, vr: null, dc: null, dq: null, bn: nextBgIdx('night', room.bn) };
   patch.bm = room.adv !== 1 && patch.k >= 2 && Math.random() < 0.2 ? 1 : 0; // Blood Moon: 20% from Night 2 on (never in Campaign Level 1), shared with every phone through the room
   roomPlayers(room).forEach((p) => {
     const b = `pl/${p.id}/`;
@@ -6981,6 +6982,7 @@ function DayTalk({ me, players, room, write, canSpeak, instant, onDone, onVote }
   const [silent, setSilent] = useState(false);
   const [used, setUsed] = useState(false);
   const [ask, setAsk] = useState(false);
+  const [txt, setTxt] = useState('');
   const endRef = useRef(null);
   const theirs = msgs.slice(0, n).filter((e) => e[1].i !== me.id).length;
   const waiting = !skipped && th && n >= msgs.length && plan && theirs < plan.length ? plan[theirs][0] : null;
@@ -6997,10 +6999,10 @@ function DayTalk({ me, players, room, write, canSpeak, instant, onDone, onVote }
   }, [n, msgs.length, skipped, th]);
   useEffect(() => {
     if (scr || idle || skipped || !th || n < msgs.length || (plan && theirs < plan.length)) return undefined;
-    const t = setTimeout(() => setIdle(true), plan ? 900 : 12000); // the bubbles have gone quiet (bots speak up within about 11s)
+    const t = setTimeout(() => setIdle(true), plan ? 900 : 20000); // the bubbles have gone quiet (bots speak up within about 11s)
     return () => clearTimeout(t);
   }, [n, msgs.length, skipped, idle, theirs, th]);
-  const finished = scr ? n >= msgs.length : idle || skipped;
+  const finished = scr ? n >= msgs.length : idle || skipped || (room.dq === 1 && n >= msgs.length);
   useEffect(() => { if (finished) onDone(); }, [finished]);
   useEffect(() => { if (endRef.current && endRef.current.scrollIntoView) endRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [n, typing, waiting, finished, silent]);
   const nameOf = (id) => { const p = players.find((x) => x.id === id); return p ? p.n : '?'; };
@@ -7031,9 +7033,15 @@ function DayTalk({ me, players, room, write, canSpeak, instant, onDone, onVote }
         {showDots && row(false, dotsFor, <div className="guide-bub-l guide-dots rounded-[20px] px-3.5 py-2.5" style={L1_BUB} aria-hidden="true"><span /><span /><span /></div>, 'typing')}
         <div ref={endRef} />
       </div>
-      {finished && (
+      {((canSpeak && me.a === 1 && me.sn !== 1 && !adv) || finished) && (
         <div className="sticky flex flex-col items-end gap-2 pb-1 pt-1" style={{ bottom: 'max(14px, env(safe-area-inset-bottom))' }}>
-          <button type="button" data-ui-sound="primary" onClick={onVote} className="guide-bub flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px] font-bold text-white" style={{ background: 'linear-gradient(180deg, #3B82F6, #1D4ED8)', border: '1px solid rgba(191,219,254,0.7)', boxShadow: '0 6px 18px rgba(2,6,23,0.6), 0 0 20px rgba(59,130,246,0.45)' }}>🗳️ Cast Your Vote</button>
+          {canSpeak && me.a === 1 && me.sn !== 1 && !adv && (
+            <form className="flex w-full items-center gap-2" onSubmit={(e) => { e.preventDefault(); const t = txt.trim(); if (!t) return; setTxt(""); say(t.slice(0, 160)); Sfx.msg(); }}>
+              <input value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={160} autoComplete="off" placeholder="Say something to the village..." aria-label="Say something to the village" className="min-w-0 flex-1 rounded-full px-4 text-white outline-none placeholder:text-slate-400" style={{ height: 46, fontSize: 16, background: 'rgba(15,23,42,0.88)', border: '1px solid rgba(148,163,184,0.55)' }} />
+              <button type="submit" disabled={!txt.trim()} className="guide-bub h-[46px] shrink-0 rounded-full px-5 text-[14px] font-bold text-white disabled:opacity-40" style={{ background: 'rgba(51,65,85,0.95)', border: '1px solid rgba(148,163,184,0.6)' }}>Send</button>
+            </form>
+          )}
+          {finished && <button type="button" data-ui-sound="primary" onClick={onVote} className="guide-bub flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[15px] font-bold text-white" style={{ background: 'linear-gradient(180deg, #3B82F6, #1D4ED8)', border: '1px solid rgba(191,219,254,0.7)', boxShadow: '0 6px 18px rgba(2,6,23,0.6), 0 0 20px rgba(59,130,246,0.45)' }}>🗳️ Cast Your Vote</button>}
         </div>
       )}
     </div>
@@ -8117,6 +8125,7 @@ function aiTick(ctx, M) {
       if (b && !(M.sent[b.id] || 0)) { M.sent[b.id] = 1; M.nextChat = now + 2500 + Math.random() * 2000; post(b, aiSpeak(b, ctx, M)); }
     }
   }
+  if (room.dq !== 1 && now >= M.nextChat && !Object.keys(M.plan || {}).length && !M.defend.length && !(M.inbox || []).length && !(M.counter || []).length && now - M.dayStart > 4000) write({ dq: 1 }); // the bots have said their piece: the player's Cast Your Vote button can appear
   // Votes: once the human has voted (or cannot), or after a long day.
   const hum = humans.find((h) => h.a === 1);
   const humanDone = !hum || humans.filter((h) => h.a === 1).every((h) => !!h.v || h.s === 1 || h.x === 1 || h.sn === 1);

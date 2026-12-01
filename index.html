@@ -7600,7 +7600,7 @@ function MpRoom({ session, onExit, onPhase, onRetry, onMap, onNext }) {
     {showPlayer && me && ph === 'day' && room.adv === 1 && (room.vd === 1 || room.cg === 4) && autoWinner && hostPlays && <L1Reveal key={`${code}:${room.dl || 0}:${room.k}`} room={room} players={players} code={code} win={autoWinner} onContinue={() => { autoFired.current = `${ph}:${room.k}:${room.vd}:${autoWinner}`; write({ ph: 'over', w: autoWinner }); }} />}
     {showPlayer && me && ph === 'day' && !(room.adv === 1 && room.vd === 1 && autoWinner) && <VoteResultGate room={room} code={code} onContinue={room.adv === 1 && hostPlays && !autoWinner && !hunterPending ? () => { if (director.dir.on || autoFired.current === `${ph}:${room.k}:${room.vd}:${autoWinner}`) return; autoFired.current = `${ph}:${room.k}:${room.vd}:${autoWinner}`; director.start(); } : undefined} />}
     {showPlayer && me && ph === 'day' && <ElimGate me={me} room={room} code={code} />}
-    {fullHost && session.ai && (ph === 'day' || (ph === 'reveal' && !(me && me.d === 1))) && (
+    {fullHost && (session.ai ? (ph === 'day' || (ph === 'reveal' && !(me && me.d === 1))) : soloAi && ph === 'day') && (
       <ExitButton onClick={() => setConfirmLeave(true)} className="fixed left-3 z-50" style={{ top: 'max(10px, env(safe-area-inset-top))' }} />
     )}
     {fullHost && !session.ai && (

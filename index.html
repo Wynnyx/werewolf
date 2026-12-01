@@ -5785,7 +5785,7 @@ function MpHostForm({ onBack, onCreated, cfg }) {
   const [name, setName] = useState(loadName);
   const [roomName, setRoomName] = useState('');
   const [plays, setPlays] = useState(true);
-  const [isPublic, setIsPublic] = useState(false);
+  const [isPublic, setIsPublic] = useState(true);
   const [campfire, setCampfire] = useState(false); // Campfire Mode ON = eyes_closed (in-person), OFF = eyes_open (silent / online); Private rooms only
   const [campHelp, setCampHelp] = useState(false);
   const nightStyle = campfire && !isPublic ? 'eyes_closed' : 'eyes_open';

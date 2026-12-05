@@ -2233,6 +2233,7 @@ const TH_PAIRS = [
   ["Message your team", "ส่งข้อความถึงทีมของคุณ"],
   ["Team chat message", "ข้อความแชททีม"],
   ["Send", "ส่ง"],
+  ["Witch can save herself", "แม่มดช่วยตัวเองได้"], ["On \u2014 she may heal herself", "เปิด \u2014 เธอรักษาตัวเองได้"], ["Off \u2014 she can only heal others", "ปิด \u2014 เธอรักษาได้แต่คนอื่น"], ["Poison is locked while you save", "ล็อกยาพิษขณะช่วยชีวิต"],
   ["Say something to the village...", "พูดอะไรสักอย่างกับชาวบ้าน..."], ["Say something to the village", "พูดอะไรสักอย่างกับชาวบ้าน"],
   ["Keep your screen hidden from others!", "ซ่อนหน้าจอจากคนอื่น!"],
   ["Night has fallen.", "ค่ำคืนมาเยือนแล้ว"],
@@ -4530,7 +4531,8 @@ function NightActPP({ role, players, actor, choices, onDone, deferSeer, seerOver
   const victims = [choices.werewolf, choices.werewolf2].filter((v) => v !== undefined && v !== null);
   const two = victims.length > 1; // Blood Moon: the pack hunted two players
   const victim = victims.length ? victims[0] : null;
-  const canSave = !actor.saveUsed && victim !== null;
+  const noSelf = !!choices.noWitchSelf;
+  const canSave = !actor.saveUsed && victim !== null && !(noSelf && victim === actor.id);
   return (
     <div className="flex flex-1 flex-col">
       <ActHeader role={role} />
@@ -4541,8 +4543,8 @@ function NightActPP({ role, players, actor, choices, onDone, deferSeer, seerOver
           ? <p className="mt-2 text-xs font-semibold text-slate-400">{actor.poisonUsed ? 'Both potions have been used' : 'Save Used'}</p>
           : two
             ? <div className="mt-3 flex flex-col gap-2">{victims.map((v) => (
-                <button key={v} onClick={() => { if (save !== v) setPick(null); setSave(save === v ? false : v); }} aria-pressed={save === v}
-                  className="flex min-h-[52px] w-full items-center justify-center rounded-xl text-[15px] font-bold transition"
+                <button key={v} disabled={noSelf && v === actor.id} onClick={() => { if (save !== v) setPick(null); setSave(save === v ? false : v); }} aria-pressed={save === v}
+                  className="flex min-h-[52px] w-full items-center justify-center rounded-xl text-[15px] font-bold transition disabled:opacity-40"
                   style={{ background: save === v ? 'rgba(16,185,129,0.28)' : 'var(--card-2)', border: `1px solid ${save === v ? '#34D399' : 'var(--line)'}`, color: '#E6EAF2' }}>
                   {save === v ? `Saving ${nm(v)} ✓` : `Save ${nm(v)}`}
                 </button>))}</div>
@@ -4574,9 +4576,12 @@ function resolveNightPP(players, c0, night) {
   const blocked = (role) => !!stoned && stoned.role === role && !players.some((p) => p.alive && p.role === role && p.id !== stoneId); // a role with a free teammate still acts
   const victim = has(c.werewolf) && !blocked('werewolf') ? c.werewolf : null;
   const victim2 = has(c.werewolf2) && !blocked('werewolf') && c.werewolf2 !== victim ? c.werewolf2 : null; // Blood Moon: a second hunt target
-  const guarded = has(c.bodyguard) && !blocked('bodyguard') ? c.bodyguard : null;
-  const poison = has(c.witchPoison) && !blocked('witch') ? c.witchPoison : null;
-  const witchSave = !!c.witchSave && !blocked('witch');
+  const bgP = players.find((p) => p.alive && p.role === 'bodyguard');
+  const guarded = has(c.bodyguard) && !blocked('bodyguard') && !(bgP && has(c0.bodyguard) && bgP.lastGuard === c0.bodyguard) ? c.bodyguard : null; // the Bodyguard may not shield the same player two nights running
+  const witchSave0 = !!c.witchSave && !blocked('witch');
+  const saveT0 = witchSave0 ? (has(c.witchSaveTo) ? c.witchSaveTo : victim) : null;
+  const witchSave = witchSave0 && !(c0.noWitchSelf && saveT0 !== null && players.some((p) => p.alive && p.role === 'witch' && p.id === saveT0)); // optional room rule: the Witch cannot heal herself
+  const poison = has(c.witchPoison) && !blocked('witch') && !(witchSave && victim !== null) ? c.witchPoison : null; // one potion per night: a heal means no poison
   const silenced = has(c.spellcaster) && !blocked('spellcaster') ? c.spellcaster : null;
   const saveTarget = witchSave ? (has(c.witchSaveTo) ? c.witchSaveTo : victim) : null;
   const protectedV = (v) => v === guarded || (saveTarget !== null && v === saveTarget);
@@ -5354,6 +5359,7 @@ async function mpCreateRoomImpl(name, hostPlays, roomName, isPublic, cfg) {
   }
   if (!code) throw new Error('no-code');
   const room = { v: 1, host: pid, hp: hostPlays ? 1 : 0, rn: (roomName || '').trim() || 'Nightfall Village', hn: hostPlays ? name : 'Moderator', md: getGameMode(), ph: 'lobby', k: 0, lk: 0, w: '', ts: Date.now(), pub: isPublic ? 1 : 0, st: 'waiting' };
+  if (cfg && cfg.wsx) room.wsx = 1; // the Witch may not heal herself
   if (cfg && cfg.nightStyle) room.nightStyle = cfg.nightStyle; // eyes_closed | eyes_open
   if (cfg && cfg.mx) { room.mx = cfg.mx; room.dk = cfg.dk; } // the deck is built first: mx = exact player count, dk = the locked deck // pub: listed publicly; st: waiting | in_game | closed
   if (hostPlays) room.pl = { [pid]: { n: name, o: 1, a: 1, d: 0 } };
@@ -5493,7 +5499,7 @@ function mpResolveNight(room) {
   const ps = roomPlayers(room);
   const byId = Object.fromEntries(ps.map((p) => [p.id, p]));
   const k = room.k || 1;
-  const c0 = { ...mpChoices(ps), shadow: mpShadowRedirect(ps) };
+  const c0 = { ...mpChoices(ps), shadow: mpShadowRedirect(ps), noWitchSelf: room.wsx === 1 };
   const ch1 = room.adv === 1 && k === 1 ? ps.find((p) => p.n === 'Charlie' && p.bot === 1) : null; const bg1 = ch1 ? ps.find((p) => p.a === 1 && p.r === 'bodyguard' && p.bot !== 1) : null;
   const ch2 = room.adv === 1 && (k === 2 || k === 3) ? ps.find((p) => p.n === 'Charlie' && p.bot === 1 && p.a === 1) : null; const bg2 = ch2 ? ps.find((p) => p.a === 1 && p.r === 'bodyguard' && p.bot !== 1) : null;
   const je2 = room.adv === 1 && (k === 2 || k === 3) ? ps.find((p) => p.n === 'Jenna' && p.bot === 1 && p.a === 1) : null; const st2 = room.adv === 1 && (k === 2 || k === 3) ? ps.find((p) => p.n === 'Stacy' && p.bot === 1) : null;
@@ -5789,6 +5795,7 @@ function MpHostForm({ onBack, onCreated, cfg }) {
   const [isPublic, setIsPublic] = useState(true);
   const [campfire, setCampfire] = useState(false); // Campfire Mode ON = eyes_closed (in-person), OFF = eyes_open (silent / online); Private rooms only
   const [campHelp, setCampHelp] = useState(false);
+  const [witchSelf, setWitchSelf] = useState(true); // Witch self-save allowed
   const nightStyle = campfire && !isPublic ? 'eyes_closed' : 'eyes_open';
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -5796,7 +5803,7 @@ function MpHostForm({ onBack, onCreated, cfg }) {
     const n = name.trim();
     if (plays && !n) { setErr('Enter your name first.'); return; }
     setBusy(true); setErr('');
-    try { if (plays) saveName(n); onCreated(await mpCreateRoom(plays ? n : 'Moderator', plays, roomName, isPublic, { mx: cfg.n, dk: cfg.deck, nightStyle }), n); }
+    try { if (plays) saveName(n); onCreated(await mpCreateRoom(plays ? n : 'Moderator', plays, roomName, isPublic, { mx: cfg.n, dk: cfg.deck, nightStyle, wsx: cfg.deck && cfg.deck.witch > 0 && !witchSelf ? 1 : 0 }), n); }
     catch (e) { setErr(e.message === 'no-code' ? 'Could not find a free room code. Try again.' : mpErrorText(e)); setBusy(false); }
   };
   const opt = (val, title, sub) => (
@@ -5848,6 +5855,18 @@ function MpHostForm({ onBack, onCreated, cfg }) {
           </div>
         )}
       </div>
+      {cfg.deck && cfg.deck.witch > 0 && (
+        <div className="flex items-center gap-3 rounded-xl p-3" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
+          <div className="min-w-0 flex-1">
+            <span className="text-sm font-bold text-slate-50">Witch can save herself</span>
+            <span className="mt-0.5 block text-xs text-slate-400">{witchSelf ? 'On \u2014 she may heal herself' : 'Off \u2014 she can only heal others'}</span>
+          </div>
+          <button type="button" role="switch" aria-checked={witchSelf} aria-label="Witch can save herself" onClick={() => setWitchSelf((v) => !v)}
+            className="relative h-7 w-12 shrink-0 rounded-full transition" style={{ background: witchSelf ? '#7C3AED' : 'rgba(148,163,184,0.35)' }}>
+            <span className="absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all" style={{ left: witchSelf ? 22 : 2 }} />
+          </button>
+        </div>
+      )}
       {plays && (
         <MpField label="Your name">
           <input value={name} maxLength={14} onChange={(e) => setName(e.target.value)} placeholder="Enter your name..." autoComplete="off"
@@ -6283,7 +6302,7 @@ function MpNightManual({ me, players, room, write }) {
   const vs = mpWolfVictims(players);
   const victimId = vs[0] || '';
   const two = vs.length > 1;
-  const canSave = !me.wsu && !!victimId;
+  const canSave = !me.wsu && !!victimId && !(room.wsx === 1 && victimId === me.id);
   return (
     <div className="flex flex-1 flex-col">
       {header('Brew your potions', 'Each potion can only be used once in the whole game.')}
@@ -6294,10 +6313,10 @@ function MpNightManual({ me, players, room, write }) {
           ? <p className="mt-2 text-xs text-slate-500">Healing potion already used.</p>
           : two
             ? <div className="mt-3 flex flex-col gap-2">{vs.map((v, i) => { const on = done ? me.ws === i + 1 : save === v; return (
-                <button key={v} disabled={done} onClick={() => setSave(save === v ? false : v)} aria-pressed={on}
+                <button key={v} disabled={done || (room.wsx === 1 && v === me.id)} onClick={() => { if (save !== v) setPick(null); setSave(save === v ? false : v); }} aria-pressed={on}
                   className="flex min-h-[48px] w-full items-center justify-center rounded-xl text-sm font-bold transition disabled:opacity-40"
                   style={{ background: on ? 'rgba(16,185,129,0.25)' : 'var(--card-2)', border: `1px solid ${on ? '#34D399' : 'var(--line)'}`, color: '#E6EAF2' }}>{on ? `Saving ${name(v)} ✓` : `Save ${name(v)}`}</button>); })}</div>
-            : <button disabled={!canSave || done} onClick={() => setSave(!save)} aria-pressed={save}
+            : <button disabled={!canSave || done} onClick={() => { if (!save) setPick(null); setSave(!save); }} aria-pressed={save}
               className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-xl text-sm font-bold transition disabled:opacity-40"
               style={{ background: (done ? me.ws === 1 : save) ? 'rgba(16,185,129,0.25)' : 'var(--card-2)', border: `1px solid ${(done ? me.ws === 1 : save) ? '#34D399' : 'var(--line)'}`, color: '#E6EAF2' }}>
               {(done ? me.ws === 1 : save) ? `Saving ${victimId ? name(victimId) : ''} ✓` : 'Use healing potion'}
@@ -6306,8 +6325,8 @@ function MpNightManual({ me, players, room, write }) {
       {me.wpu === 1
         ? <p className="mt-3 text-center text-xs text-slate-500">Poison already used.</p>
         : <>
-            <div className="mb-2 mt-4 text-xs font-semibold uppercase tracking-widest text-slate-400">Poison a player (optional)</div>
-            <PickList players={alive.filter((p) => p.id !== me.id)} value={done ? me.t : pick} onChange={setPick} locked={done} />
+            <div className="mb-2 mt-4 text-xs font-semibold uppercase tracking-widest text-slate-400">{save && canSave ? 'Poison is locked while you save' : 'Poison a player (optional)'}</div>
+            <PickList players={alive.filter((p) => p.id !== me.id)} value={done ? me.t : pick} onChange={setPick} locked={done || (!!save && canSave)} />
           </>}
       {done ? lockedNote : <Btn className="mt-4" onClick={() => lock({ [`pl/${me.id}/ws`]: save && canSave ? (two && save === vs[1] ? 2 : 1) : 0 })}>{pick || (save && canSave) ? 'Confirm' : 'Do Nothing Tonight'}</Btn>}
     </div>
@@ -6427,7 +6446,7 @@ function MpNightAuto({ me, players, room, write, immersive, onLeave }) {
       const sv = mpSeerView(players, me.id);
       return wrap(<NightActPP key={tag} role="seerResult" players={adapted} actor={actor} choices={mpChoices(players)} onDone={submit} seerOverride={sv} />);
     }
-    return wrap(<NightActPP key={tag} role={role} players={adapted} actor={actor} choices={mpChoices(players)} deferSeer={shadowAlive} ext={ext} hideSelf bloodMoon={!!room.bm} coolLabel={room.ai === 1} onDone={submit} tags={room.adv === 1 && role === 'bodyguard' ? { ...l1Tags(room.k), [me.n]: '(yourself)' } : undefined} />);
+    return wrap(<NightActPP key={tag} role={role} players={adapted} actor={actor} choices={{ ...mpChoices(players), noWitchSelf: room.wsx === 1 }} deferSeer={shadowAlive} ext={ext} hideSelf bloodMoon={!!room.bm} coolLabel={room.ai === 1} onDone={submit} tags={room.adv === 1 && role === 'bodyguard' ? { ...l1Tags(room.k), [me.n]: '(yourself)' } : undefined} />);
   }
   if (isWave || (ns === 'v:seer' && room.nightStyle === 'eyes_open')) {
     return wrap(<><LockView key={'z' + tag} title="Night has fallen." sub={me.a !== 1 ? 'You have been eliminated. Stay silent.' : null} />{ns !== 'v:seer' && <WaveWait players={players} room={room} />}</>, false);

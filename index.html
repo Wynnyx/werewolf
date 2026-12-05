@@ -1830,7 +1830,7 @@ const TH_PAIRS = [
   ['Play Again With This Room', 'เล่นอีกครั้งในห้องนี้'], ['Close room', 'ปิดห้อง'], ['This closes the room for everyone. Players will be sent back out.', 'การทำเช่นนี้จะปิดห้องสำหรับทุกคน ผู้เล่นจะถูกส่งออก'], ['This room has closed', 'ห้องนี้ปิดแล้ว'], ['The host ended the session.', 'เจ้าของห้องจบเซสชันแล้ว'], ['The host may have removed you.', 'เจ้าของห้องอาจลบคุณออกจากห้อง'], ['You are no longer in this room', 'คุณไม่ได้อยู่ในห้องนี้แล้ว'], ['You will leave this room. You can rejoin with the code only while the game has not started.', 'คุณจะออกจากห้องนี้ คุณเข้าร่วมใหม่ด้วยรหัสได้เฉพาะตอนที่เกมยังไม่เริ่ม'],
   ['No room with that code. Check the letters and try again.', 'ไม่พบห้องที่ใช้รหัสนี้ ตรวจสอบตัวอักษรแล้วลองอีกครั้ง'], ['That game has already started.', 'เกมนั้นเริ่มไปแล้ว'], ['That room is full ({#} players).', 'ห้องนั้นเต็มแล้ว ({1} คน)'], ['The host is choosing cards, so the room is closed to new players.', 'เจ้าของห้องกำลังเลือกไพ่ ห้องจึงปิดไม่รับผู้เล่นใหม่'], ['Someone in that room already uses this name. Add an initial.', 'มีคนในห้องนั้นใช้ชื่อนี้แล้ว ลองเพิ่มตัวอักษรย่อ'], ['Could not find a free room code. Try again.', 'หารหัสห้องที่ว่างไม่ได้ ลองอีกครั้ง'],
   ['You are alive. Discuss and find the werewolves.', 'คุณยังมีชีวิตอยู่ ร่วมถกเถียงและหามนุษย์หมาป่าให้เจอ'], ['You are eliminated. You can still watch, but keep quiet.', 'คุณถูกกำจัดแล้ว ยังดูได้ แต่ต้องเงียบ'], ['You were eliminated. Choose one player to take down with you.', 'คุณถูกกำจัดแล้ว เลือกผู้เล่นหนึ่งคนเพื่อพาไปด้วย'], ['You have been eliminated. Keep quiet and keep your eyes closed.', 'คุณถูกกำจัดแล้ว เงียบไว้และหลับตาต่อไป'], ['You have been eliminated. Stay silent and keep your eyes closed.', 'คุณถูกกำจัดแล้ว เงียบไว้และหลับตาต่อไป'],
-  ['Trial vote', 'โหวตตัดสิน'], ['Cast Vote', 'ลงคะแนน'], ['Change Vote', 'เปลี่ยนคะแนน'], ['Voting disabled', 'ปิดการโหวต'], ['Vote closed', 'ปิดการโหวต'], ['The vote is closed.', 'ปิดการโหวตแล้ว'], ['The village has decided.', 'หมู่บ้านตัดสินใจแล้ว'], ['You cannot vote today.', 'วันนี้คุณโหวตไม่ได้'], ['Discuss, then vote for the player you want eliminated.', 'ถกเถียงกัน แล้วโหวตผู้เล่นที่คุณต้องการให้ถูกกำจัด'], ['Your vote: {}', 'คะแนนโหวตของคุณ: {1}'],
+  ['Trial vote', 'โหวตตัดสิน'], ['Cast Vote', 'ลงคะแนน'], ['Vote Cast', 'ลงคะแนนแล้ว'], ['Change Vote', 'เปลี่ยนคะแนน'], ['Voting disabled', 'ปิดการโหวต'], ['Vote closed', 'ปิดการโหวต'], ['The vote is closed.', 'ปิดการโหวตแล้ว'], ['The village has decided.', 'หมู่บ้านตัดสินใจแล้ว'], ['You cannot vote today.', 'วันนี้คุณโหวตไม่ได้'], ['Discuss, then vote for the player you want eliminated.', 'ถกเถียงกัน แล้วโหวตผู้เล่นที่คุณต้องการให้ถูกกำจัด'], ['Your vote: {}', 'คะแนนโหวตของคุณ: {1}'],
   ['{#} of {#} voted', 'โหวตแล้ว {1} จาก {2}'], ['{#} of {#} players have voted. The vote closes by itself when everyone has.', '{1} จาก {2} คนโหวตแล้ว การโหวตจะปิดเองเมื่อทุกคนโหวตครบ'], ['The village is voting. {#} of {#} votes are in.', 'หมู่บ้านกำลังโหวต มีคะแนนเข้ามาแล้ว {1} จาก {2}'], ['No votes yet. Players vote on their own phones.', 'ยังไม่มีการโหวต ผู้เล่นโหวตบนโทรศัพท์ของตัวเอง'], ['Close Vote Now', 'ปิดการโหวตทันที'], ['Clear votes and revote', 'ล้างคะแนนและโหวตใหม่'], ['Eliminate', 'กำจัด'], ['Eliminate {}', 'กำจัด {1}'], ['It is a tie. Clear the votes and revote, or use Eliminate on a player below.', 'คะแนนเสมอกัน ล้างคะแนนแล้วโหวตใหม่ หรือกด "กำจัด" ที่ผู้เล่นด้านล่าง'], ['No one', 'ไม่มีใคร'],
   ['Discuss, then vote.', 'ถกเถียงกัน แล้วโหวต'], ['Back to Game', 'กลับสู่เกม'],
   // server setup
@@ -6658,8 +6658,8 @@ function MpVote({ me, players, room, write }) {
       <h3 className="font-display text-lg font-bold">Trial vote</h3>
       {me.r === 'mayor' && !silenced && <MayorNote className="mt-2" />}
       <p className="mb-3 mt-1 text-xs text-slate-300">{stonedMe ? 'You are turned to stone and cannot vote today.' : me.sn === 1 ? 'The Sniper shot you. You cannot vote today.' : silenced ? 'You cannot vote today.' : 'Discuss, then vote for the player you want eliminated.'} {voted} of {voters.length} votes are in.</p>
-      <PickList players={[...alive.filter((p) => p.id !== me.id), ...(room.adv === 1 && room.cg === 3 && room.k === 2 ? [] : [{ id: 'skip', n: 'Skip Vote (no elimination)' }])]} value={silenced ? '' : pick} onChange={setPick} locked={silenced} />
-      <Btn className="mt-3" disabled={silenced || !pick || pick === me.v} onClick={() => write({ [`pl/${me.id}/v`]: pick })}>{silenced ? 'Voting disabled' : pick === 'skip' ? (me.v === 'skip' ? 'Vote: Skip' : 'Cast Skip Vote') : me.v ? 'Change Vote' : 'Cast Vote'}</Btn>
+      <PickList players={[...alive.filter((p) => p.id !== me.id), ...(room.adv === 1 && room.cg === 3 && room.k === 2 ? [] : [{ id: 'skip', n: 'Skip Vote (no elimination)' }])]} value={silenced ? '' : me.v || pick} onChange={setPick} locked={silenced || !!me.v} />
+      <Btn className="mt-3" disabled={silenced || !pick || !!me.v} onClick={() => write({ [`pl/${me.id}/v`]: pick })}>{silenced ? 'Voting disabled' : pick === 'skip' ? (me.v === 'skip' ? 'Vote: Skip' : 'Cast Skip Vote') : me.v ? 'Vote Cast' : 'Cast Vote'}</Btn>
       {!silenced && me.v && <p className="mt-2 text-center text-xs text-emerald-300">Your vote: {nm(me.v)}</p>}
     </Panel>
   );
@@ -6788,9 +6788,8 @@ function L1VoteCountdown() {
 }
 // Multiplayer: once you have cast your vote, a waiting page (no countdown) holds until the others have voted or the vote closes.
 function VoteCastWait({ me, players, room }) {
-  const [shown, setShown] = useState(''); // the vote value the player chose to look past with "Change my vote"
   const { voters, voted } = mpTally(players);
-  if (room.vd === 1 || me.a !== 1 || !me.v || shown === me.v) return null;
+  if (room.vd === 1 || me.a !== 1 || !me.v) return null; // a cast vote is final
   return (
     <div role="status" aria-live="polite" className="fixed inset-0 z-[64] overflow-hidden" style={{ background: '#0A0A12' }}>
       <DayArt />
@@ -6804,7 +6803,6 @@ function VoteCastWait({ me, players, room }) {
           <p className="cap-in mx-auto mt-3 max-w-xs text-sm leading-relaxed text-slate-300">Waiting for the other players...</p>
           <p className="cap-in mx-auto mt-2 max-w-xs text-xs text-slate-400">{voted} of {voters.length} votes are in.</p>
         </div>
-        <button type="button" onClick={() => setShown(me.v)} className="rounded-full px-5 py-2 text-xs font-bold text-slate-200" style={{ background: 'rgba(10,10,18,0.6)', border: '1px solid rgba(148,163,184,0.45)' }}>Change my vote</button>
       </div>
     </div>
   );

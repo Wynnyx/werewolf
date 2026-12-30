@@ -5571,6 +5571,19 @@ function copyText(text) {
   });
 }
 
+// Keeps the screen awake during a game: a phone that locks stops polling, and if it is the host's phone the whole table waits on it.
+function useWakeLock(on) {
+  useEffect(() => {
+    if (!on || !navigator.wakeLock) return undefined;
+    let lock = null; let off = false;
+    const get = async () => { try { if (!off && !lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch (e) { /* not allowed right now */ } };
+    get();
+    const vis = () => { if (document.visibilityState === 'visible') get(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { off = true; document.removeEventListener('visibilitychange', vis); if (lock) { try { lock.release(); } catch (e) { /* ignore */ } } };
+  }, [on]);
+}
+
 // Polls the room every second and cleans up when the screen goes away.
 function useRoom(code) {
   const [room, setRoom] = useState(undefined); // undefined = loading, null = room is gone
@@ -7487,6 +7500,7 @@ function MpRoom({ session, onExit, onPhase, onRetry, onMap, onNext }) {
   };
   writeRef.current = write;
   useAiDriver({ enabled: !!room && room.ai === 1 && isHost, room, players, write });
+  useWakeLock(!!room && room.ph !== 'lobby' && room.ph !== 'over');
   // A host who is also playing is a regular player: no Grimoire, no roles, only spoiler-free room controls.
   const hostPlays = isHost && !!room && !!room.hp && !!me;
   // Playing + Hosting runs itself: no manual Next buttons. Moderator Only keeps the host controls.
@@ -7511,16 +7525,26 @@ function MpRoom({ session, onExit, onPhase, onRetry, onMap, onNext }) {
     const t = setTimeout(() => { const h = players.find((p) => p.bot !== 1); write({ ph: 'over', ns: null, nk: null, ...(h ? { [`pl/${h.id}/a`]: 0 } : {}) }); }, 300); // the 3-2-1 already played
     return () => clearTimeout(t);
   }, [hostPlays, room && room.am, ph]);
-  const voteClosed = useRef('');
-  useEffect(() => {
-    if (!hostPlays || ph !== 'day' || room.vd === 1) return;
-    const t = mpTally(players);
-    if (t.voters.length > 0 && t.voted >= t.voters.length && voteClosed.current !== String(room.k)) {
-      voteClosed.current = String(room.k);
-      write(mpVotePatch(players, t.tie ? '' : t.top, { tie: t.tie, skip: t.skip }));
-    }
-  }, [players, ph]);
-  useEffect(() => { if (ph !== 'day') voteClosed.current = ''; }, [ph]);
+  const voteClosed = useRef({ k: '', at: 0 });
+  const liveRef = useRef({});
+  liveRef.current = { players, room };
+  const allVoted = !!room && ph === 'day' && room.vd !== 1 && !!room.hp && mpTally(players).voters.length > 0 && mpTally(players).voted >= mpTally(players).voters.length;
+  useEffect(() => { // everyone has voted: close the vote. The host does it at once; any other phone steps in after a few seconds in case the host's phone is asleep. A failed write is retried.
+    if (!allVoted) return undefined;
+    const fire = () => {
+      const { players: pl, room: rm } = liveRef.current;
+      if (!rm || rm.ph !== 'day' || rm.vd === 1) return;
+      const t = mpTally(pl);
+      if (!(t.voters.length > 0 && t.voted >= t.voters.length)) return;
+      const key = `${rm.ts}:${rm.dl || 0}:${rm.k}`;
+      if (voteClosed.current.k === key && Date.now() - voteClosed.current.at < 3500) return;
+      voteClosed.current = { k: key, at: Date.now() };
+      writeRef.current(mpVotePatch(pl, t.tie ? '' : t.top, { tie: t.tie, skip: t.skip }));
+    };
+    const first = setTimeout(fire, isHost ? 0 : 3000 + Math.random() * 1500);
+    const again = setInterval(fire, 4000);
+    return () => { clearTimeout(first); clearInterval(again); };
+  }, [allVoted, isHost, room && room.k, room && room.dl]);
   const leave = async () => {
     setBusy(true);
     try {
